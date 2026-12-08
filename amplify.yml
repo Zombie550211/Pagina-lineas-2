@@ -1,0 +1,19 @@
+# Build de Amplify Hosting para tumovilplan.com.
+# Solo se publica lo que se ensambla en dist/ (la misma lista que usaba infra/deploy.sh
+# con S3 + CloudFront): el resto del repo (borradores, notas internas, infra) no sale.
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - rm -rf dist && mkdir -p dist
+        - cp index.html privacidad.html terminos.html robots.txt sitemap.xml favicon.ico dist/
+        - cp -r fonts images dist/
+        # Lo que no debe publicarse: si aparece en dist/, falla el build.
+        - for p in index2.html instruction.txt .claude .vscode infra .git; do if [ -e "dist/$p" ]; then echo "dist/$p no debe publicarse"; exit 1; fi; done
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths: []
